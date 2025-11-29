@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="Black White Minimalist Professional Initial Logo - copia.png" />
+    <title>EnigmaX</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes parpadeo {
+            0% {
+                color: red;
+            }
+
+            50% {
+                color: white;
+            }
+
+            100% {
+                color: red;
+            }
+        }
+
+        @keyframes cambioAcertijo {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .puntaje-animado {
+            animation: pop 0.4s ease;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.3);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+
+        }
+
+        @media (max-width: 600px) {
+            .temporizador {
+                top: -60px;
+                right: 0px;
+                font-size: 26px;
+                padding: 6px 14px;
+            }
+
+            .titulo-acertijo {
+                font-size: 1.6rem;
+                line-height: 1.8rem;
+                margin-top: 65px;
+            }
+        }
+
+        body {
+
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            background-image: url('Captura de pantalla 2025-02-20 171003.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Efecto flash cuando es correcto */
+        .flash-correct {
+            animation: flashCorrect 1s ease;
+        }
+
+        @keyframes flashCorrect {
+            0% {
+                background-color: #4CAF50;
+            }
+
+            100% {
+                background-color: white;
+            }
+        }
+
+        /* Efecto flash cuando es incorrecto o falta elegir nivel */
+        .flash-error {
+            animation: flashError 1s ease;
+        }
+
+        @keyframes flashError {
+            0% {
+                background-color: #e53935;
+            }
+
+            100% {
+                background-color: white;
+            }
+        }
+
+        .game-container {
+            position: relative;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
+            width: 83vw;
+            max-height: 90vh;
+            /* evita que se salga de la pantalla */
+
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            /* apila desde arriba y deja crecer */
+            align-items: center;
+            overflow-y: auto;
+            /* activa scroll solo si es ultra largo */
+            overflow-x: hidden;
+            /* nunca scroll horizontal */
+
+            transition: height 0.3s ease;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap');
+
+        .titulo-acertijo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            text-align: center;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+
+            background: linear-gradient(90deg, #ff4b2b, #ff416c, #8e2de2, #4a00e0);
+            -webkit-background-clip: text;
+            color: transparent;
+
+            text-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+
+            opacity: 0;
+            animation: fadeSlideIn 1s ease forwards;
+        }
+
+        @keyframes fadeSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.95);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        #respuesta {
+            width: 80%;
+            max-width: 350px;
+            padding: 12px 16px;
+
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            /* NUEVA FUENTE */
+            letter-spacing: 0.5px;
+
+            color: #0a0a0a;
+            background: rgba(255, 255, 255, 0.07);
+
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+
+            outline: none;
+            transition: 0.25s ease;
+
+            backdrop-filter: blur(6px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        }
+
+        #respuesta::placeholder {
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        #respuesta:focus {
+            border-color: #ff416c;
+            box-shadow: 0 0 12px rgba(255, 65, 108, 0.7), 0 4px 16px rgba(0, 0, 0, 0.45);
+            transform: scale(1.03);
+        }
+
+        #modalRespuesta {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            animation: fadeIn .3s ease;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 80%;
+            max-width: 320px;
+            box-shadow: 0 0 14px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+
+        .modal-box h3 {
+            margin-top: 0;
+            color: #d32f2f;
+        }
+
+        .modal-btns {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .modal-btns button {
+            padding: 8px 14px;
+            font-size: 1rem;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-box h3 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: bold;
+            color: red;
+        }
+
+        .modal-box p {
+            margin: 10px 0 20px;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .modal-box button {
+            background: red;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .modal-box button:hover {
+            transform: scale(1.05);
+        }
+
+        /* OCULTAR / MOSTRAR */
+        .hidden {
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .modal-overlay:not(.hidden) {
+            pointer-events: all;
+            opacity: 1;
+        }
+
+        .modal-overlay:not(.hidden) .modal-box {
+            transform: scale(1);
+        }
+
+        .temporizador {
+            position: absolute;
+            top: 15px;
+            right: 10px;
+            width: fit-content;
+            font-size: 32px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(45deg, #3308ce, #3308ce);
+            padding: 10px 10px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            font-size: 2rem;
+            font-weight: bold;
+            animation: parpadeo 1s infinite;
+        }
+
+        .nivel-container {
+            border: 2px solid #ff4d4d;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #fff5f5;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            width: 200px;
+            margin: auto;
+        }
+
+        .nivel-container legend {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #d32f2f;
+            text-align: center;
+        }
+
+        .nivel-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background 0.3s, transform 0.2s;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .nivel-label:hover {
+            background: #ffcccc;
+            transform: scale(1.05);
+        }
+
+        .nivel-label input {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #d32f2f;
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+
+        .nivel-label input:checked {
+            background: #d32f2f;
+            border-color: #b71c1c;
+        }
+
+        .nivel-label input:checked+span {
+            font-weight: bold;
+            color: #b71c1c;
+        }
+
+        #pista {
+            animation: cambioAcertijo 0.7s ease forwards;
+            word-wrap: break-word;
+            max-width: 90%;
+        }
+
+        input,
+        button,
+        #puntaje,
+        #resultado {
+            max-width: 90%;
+            flex-shrink: 0;
+            /* evita que se aplasten */
+        }
+
+        input[type="text"] {
+            font-size: 1.5rem;
+            padding: 10px;
+            width: 80%;
+            text-align: center;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin: 5px;
+            border-radius: 5px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="game-container">
+        <h2 class="titulo-acertijo">DESCIFRA EL ACERTIJO</h2>
+        <fieldset class="nivel-container">
+            <legend>Selecciona un nivel:</legend>
+            <label class="nivel-label">
+                <input type="radio" name="nivel" value="Fácil">
+                <span>Fácil</span>
+            </label>
+            <label class="nivel-label">
+                <input type="radio" name="nivel" value="Medio">
+                <span>Medio</span>
+            </label>
+            <label class="nivel-label">
+                <input type="radio" name="nivel" value="Difícil">
+                <span>Difícil</span>
+            </label>
+        </fieldset>
+        <div class="temporizador" id="temporizador">⏳60s</div>
+        <div id="pista" class="pista"></div>
+        <input type="text" id="respuesta" placeholder="Escribe tu respuesta aquí">
+        <div id="puntaje">Puntaje: 10</div>
+        <button onclick="verificarClave()">Verificar</button>
+        <audio id="botonSonido">
+            <source src="flip-switch-304548.mp3" type="audio/mpeg">
+        </audio>
+        <button id="btnComodin" onclick="usarComodin()">Comodín</button>
+        <audio id="Botonsonido">
+            <source src="button_09-190435.mp3" type="audio/mpeg">
+        </audio>
+        <div id="contadorAcertijosUI">Acertijos totales: 0</div>
+        <div id="contadorFacil">Fácil: 0</div>
+        <div id="contadorMedio">Medio: 0</div>
+        <div id="contadorDificil">Difícil: 0</div>
+
+        <div id="resultado"></div>
+    </div>
+    <!-- MODAL DE DERROTA -->
+    <div id="modalDerrotaXP" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3>❌ ¡HAS PERDIDO!</h3>
+            <p>Tu puntaje llegó a 0 puntos.</p>
+            <button onclick="resetearJuego()">Aceptar</button>
+        </div>
+    </div>
+
+    <script>
+        const acertijos = {
+            "Fácil": [
+                { pista: "¿Qué tiene un ojo, pero no puede ver?", clave: ["AGUJA", "LA AGUJA", "UNA AGUJA"], comodin: "Este objeto se usa para coser." },
+                { pista: "¿Qué puede atravesar el agua sin mojarse?", clave: ["LUZ", "LA LUZ"], comodin: "Es un fenómeno natural que ilumina." },
+                { pista: "Cuando más tengo, menos veo. ¿Qué soy?", clave: ["OSCURIDAD", "LA OSCURIDAD"], comodin: "Es lo opuesto a la luz." },
+                { pista: "¿Qué sube y baja sin moverse?", clave: ["ESCALERA", "UNA ESCALERA", "LA ESCALERA"], comodin: "La puedes encontrar en tu casa." },
+                { pista: "En un cuarto hay cinco lámparas y dos están apagadas. ¿Cuántas lámparas quedan encendidas?", clave: ["TRES", "3"], comodin: "Se relaciona con la cantidad." },
+                { pista: "No tengo voz, pero puedo hablar. No tengo piernas, pero puedo correr. ¿Qué soy?", clave: ["ECO", "EL ECO"], comodin: "Es el sonido que rebota." },
+                { pista: "No soy una casa, pero siempre estoy en pie y vivo lleno de vida. ¿Qué soy?", clave: ["HORMIGUERO", "EL HORMIGUERO", "UN HORMIGUERO"], comodin: "s el hogar de un insecto." },
+                { pista: "No soy humano, pero puedo aprender. No tengo ojos, pero puedo ver. ¿Qué soy?", clave: ["MAQUINA", "UNA MAQUINA"], comodin: "Se relaciona con la tecnología." },
+                { pista: "¿Qué pesa más, un kilo de plomo o un kilo de plumas?", clave: ["LO MISMO", "PESAN LO MISMO", "IGUAL"], comodin: "s un juego de palabras." },
+                { pista: "¿Qué es negro y blanco al mismo tiempo?", clave: ["PERIODICO", "EL PERIODICO", "UN PERIODICO"], comodin: "Hojas con textos informativos." },
+                { pista: "¿Qué tiene cabeza, pero no puede pensar?", clave: ["AJO", "EL AJO", "UN AJO"], comodin: "Es un alimento." },
+                { pista: "Antes de que el Monte Everest fuera descubierto, ¿cuál era la montaña más alta del mundo?", clave: ["MONTE EVEREST", "EL MONTE EVERST", "EL EVEREST"], comodin: "La respuesta está frente a tus ojos." },
+                { pista: "¿Qué sube y baja pero nunca se mueve?", clave: ["ESCALERA", "LA ESCALERA", "UNA ESCALERA"], comodin: "Común en edificios." },
+                { pista: "¿Qué corre, pero no tiene patas?", clave: ["AGUA", "EL AGUA"], comodin: "Es un líquido." },
+                { pista: "¿Qué corre y nunca camina?", clave: ["RIO", "UN RIO", "EL RIO"], comodin: "Es un cuerpo de agua." }
+            ],
+            "Medio": [
+                { pista: "¿Qué tiene manos, pero no puede aplaudir?", clave: ["RELOJ", "EL RELOJ", "UN RELOJ"], comodin: "Lo que se usa en la mano" },
+                { pista: "Cuanto más tomas, más dejas atrás. ¿Qué es?", clave: ["PASOS", "LOS PASOS"], comodin: "Se relaciona con caminar." },
+                { pista: "Soy tan liviano que no puedes sostenerme por mucho tiempo. ¿Qué soy?", clave: ["ALIENTO", "EL ALIENTO"], comodin: "Es lo que exhalas." },
+                { pista: "Tengo agujeros por todas partes, pero aún puedo contener agua. ¿Qué soy?", clave: ["ESPONJA", "UNA ESPONJA", "LA ESPONJA"], comodin: "Se usa para limpiar" },
+                { pista: "Si un río no corre, ¿qué es lo que hace?", clave: ["SEQUIA", "LA SEQUIA"], comodin: "Condición climática sin agua." },
+                { pista: "Puede estar en un libro pero no se puede leer. Puede ser una historia pero no se puede contar. ¿Qué es?", clave: ["IMAGEN", "UNA IMAGEN"], comodin: "Es algo que puedes ver." },
+                { pista: "Te digo todo, pero no soy un libro. ¿Qué soy?", clave: ["SECRETO", "UN SECRETO", "EL SECRETO"], comodin: "Es algo confidencial." },
+                { pista: "Soy alto cuando soy joven y bajo cuando soy viejo. ¿Qué soy?", clave: ["VELA", "UNA VELA", "LA VELA"], comodin: "Se usa para dar luz." },
+                { pista: "Puedes romperme sin tocarme. ¿Qué soy?", clave: ["PROMESA", "UNA PROMESA"], comodin: "Se hace con palabras." },
+                { pista: "Grande o pequeño, siempre pesa lo mismo.", clave: ["AGUJERO", "UN AGUJERO"], comodin: "No importa el tamaño, es vacío." },
+                { pista: "¿Qué corre y nunca camina, tiene boca y nunca habla?", clave: ["RIO", "EL RIO", "UN RIO"], comodin: "Flujo continuo de agua." },
+                { pista: "Tengo agujeros, pero contengo agua.", clave: ["ESPONJA"], comodin: "Se usa para limpiar." },
+                { pista: "¿Qué se rompe al pronunciar su nombre?", clave: ["SICELCIO", "EL SILENCIO"], comodin: "Es la ausencia de sonido" }
+            ],
+            "Difícil": [
+                { pista: "¿Qué es más poderoso que un rey y más frágil que un cristal?", clave: ["TRES EN RAYA"], comodin: "Es un juego." },
+                { pista: "Crezco a pesar de no estar vivo. No tengo pulmones, pero necesito aire. El agua, aunque no tenga boca, me mata. ¿Qué soy?", clave: ["FUEGO", "EL FUEGO"], comodin: "Sirve para calentar." },
+                { pista: "Si me tumbas, soy todo. Si me cortas por la cintura, me quedo en nada. ¿Qué soy?", clave: ["8", "EL 8", "EL NUMERO 8"], comodin: "Es un numero" }
+            ]
+        };
+        let acertijosSeleccionados = [];
+        let acertijoActual = {};
+        let puntaje = 10;
+        let tiempo = 60;
+        let temporizador;
+        let tiempoPorNivel = 60;
+        let puntosPorNivel = 5;
+        let usosComodin = 0;
+        const penalizaciones = [5, 10, 15];
+        let penalizacionError = 3;
+        let totalAcertijos = 0;
+        for (let nivel in acertijos) {
+            totalAcertijos += acertijos[nivel].length;
+        }
+        console.log("Total de acertijos:", totalAcertijos);
+
+        for (let nivel in acertijos) {
+            console.log(`Acertijos en ${nivel}:`, acertijos[nivel].length);
+        }
+        function actualizarContadorUI() {
+            let total = 0;
+            for (let nivel in acertijos) {
+                total += acertijos[nivel].length;
+            }
+            document.getElementById("contadorAcertijosUI").textContent = `Acertijos totales: ${total}`;
+        }
+
+        actualizarContadorUI(); // llamar al cargar la página
+
+        function actualizarContadoresPorNivel() {
+            document.getElementById("contadorFacil").textContent = `Fácil: ${acertijos["Fácil"].length}`;
+            document.getElementById("contadorMedio").textContent = `Medio: ${acertijos["Medio"].length}`;
+            document.getElementById("contadorDificil").textContent = `Difícil: ${acertijos["Difícil"].length}`;
+        }
+
+        actualizarContadorUI();
+        actualizarContadoresPorNivel();
+
+
+        function iniciarTemporizador() {
+            clearInterval(temporizador);
+            document.getElementById('temporizador').textContent = `⏳${tiempo}s`;
+            temporizador = setInterval(() => {
+                tiempo--;
+                document.getElementById('temporizador').textContent = `⏳${tiempo}s`;
+                if (tiempo <= 0) {
+                    clearInterval(temporizador);
+                    document.getElementById('resultado').textContent = "";
+                    nuevoAcertijo();
+                }
+            }, 1000);
+        }
+        function nuevoAcertijo() {
+            if (acertijosSeleccionados.length === 0) return;
+
+            const container = document.querySelector(".game-container");
+
+            container.classList.remove("flash-correct", "flash-error");
+
+            acertijoActual = acertijosSeleccionados[Math.floor(Math.random() * acertijosSeleccionados.length)];
+
+            let pistaElemento = document.getElementById('pista');
+            pistaElemento.style.animation = "none";
+            void pistaElemento.offsetWidth;
+
+            pistaElemento.innerHTML = acertijoActual.pista;
+
+            pistaElemento.style.animation = "cambioAcertijo 0.7s ease forwards";
+
+            document.getElementById('respuesta').value = "";
+            document.getElementById('resultado').textContent = "";
+
+            document.getElementById('puntaje').textContent = `Puntaje: ${puntaje}`;
+
+            tiempo = tiempoPorNivel;
+            iniciarTemporizador();
+        }
+        function verificarClave() {
+            // Primero validar que haya nivel seleccionado
+            const nivelSeleccionado = document.querySelector('input[name="nivel"]:checked');
+            const container = document.querySelector(".game-container");
+            if (!nivelSeleccionado) {
+                document.getElementById('resultado').textContent = "Seleccione una dificultad";
+
+                // efecto visual de aviso
+                container.classList.remove("flash-error", "flash-correct");
+                void container.offsetWidth;
+                container.classList.add("flash-error");
+                setTimeout(() => container.classList.remove("flash-error"), 1000);
+
+                return;
+            }
+
+            // Reproducir sonido del botón (opcional)
+            const audio = document.getElementById("botonSonido");
+            if (audio && audio.play) audio.play();
+
+            let respuesta = document.getElementById('respuesta').value.trim().toLowerCase();
+            respuesta = respuesta.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+            let clavesCorrectas = acertijoActual.clave.map(c =>
+                c.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            );
+
+            // limpiar clases flash previas
+            container.classList.remove("flash-error", "flash-correct");
+            void container.offsetWidth;
+
+            // CASO ACIERTO
+            if (clavesCorrectas.includes(respuesta)) {
+                document.getElementById('resultado').textContent = "¡Correcto!";
+
+                // sumar puntos según nivel
+                puntaje += puntosPorNivel;
+
+                // reset parcial de comodines: el siguiente comodín costará 5 (equivalente a reiniciar contador)
+                usosComodin = 0;
+
+                // flash verde
+                container.classList.add("flash-correct");
+                setTimeout(() => {
+                    container.classList.remove("flash-correct");
+                    nuevoAcertijo();
+                    boton.textContent = "Comodin";
+                }, 1000);
+
+            } else {
+                // CASO FALLA
+                document.getElementById('resultado').textContent = "Incorrecto, intenta de nuevo.";
+
+                // restar puntos según penalizacionError (esta variable debe actualizarse en seleccionarNivel)
+                puntaje -= penalizacionError;
+                if (puntaje < 0) puntaje = 0;
+
+                // flash rojo
+                container.classList.add("flash-error");
+                setTimeout(() => container.classList.remove("flash-error"), 1000);
+
+                // si quedó en 0 -> mensaje de derrota
+                if (puntaje === 0) {
+                    mostrarModalPerder();
+                }
+
+            }
+
+            // actualizar puntaje en UI
+            document.getElementById('puntaje').textContent = `Puntaje: ${puntaje}`;
+        }
+        function mostrarModalPerder() {
+            const modal = document.getElementById("modalDerrotaXP");
+            modal.classList.remove("hidden"); // lo muestra
+        }
+        function resetearJuego() {
+            location.reload();
+        }
+
+
+        function usarComodin() {
+            const nivelSeleccionado = document.querySelector('input[name="nivel"]:checked');
+            const container = document.querySelector(".game-container");
+            const boton = document.getElementById("btnComodin");
+
+            if (!nivelSeleccionado) {
+                document.getElementById('resultado').textContent = "Seleccione una dificultad";
+                container.classList.remove("flash-error", "flash-correct");
+                void container.offsetWidth;
+                container.classList.add("flash-error");
+                setTimeout(() => container.classList.remove("flash-error"), 1000);
+                return;
+            }
+
+            // Primera pulsación → dar pista y restar costos normales
+            if (boton.textContent === "Comodín") {
+                const audio = document.getElementById("Botonsonido");
+                if (audio && audio.play) audio.play();
+
+                let indice = usosComodin;
+                if (indice > 2) indice = 2;
+                let costo = penalizaciones[indice];
+
+                if (puntaje < costo) {
+                    document.getElementById("resultado").textContent = "Puntos insuficientes, riesgo asegurado de perder";
+                    container.classList.remove("flash-error", "flash-correct");
+                    void container.offsetWidth;
+                    container.classList.add("flash-error");
+                    setTimeout(() => container.classList.remove("flash-error"), 1000);
+                    return;
+                }
+
+                puntaje -= costo;
+                if (puntaje < 0) puntaje = 0;
+                usosComodin = Math.min(usosComodin + 1, 3);
+
+                document.getElementById("resultado").textContent = `Pista: ${acertijoActual.comodin}`;
+                document.getElementById("puntaje").textContent = `Puntaje: ${puntaje}`;
+
+                // Cambiar botón a "Ver respuesta"
+                boton.textContent = "Ver respuesta";
+                return;
+            }
+
+            // Segunda pulsación → quiere ver respuesta → lanzar advertencia
+            if (boton.textContent === "Ver respuesta") {
+                mostrarAdvertenciaRespuesta();
+            }
+        }
+
+        function mostrarAdvertenciaRespuesta() {
+            const aviso = document.createElement("div");
+            aviso.id = "modalRespuesta";
+            aviso.innerHTML = `
+        <div class="modal-box">
+            <h3>⚠️ Advertencia</h3>
+            <p>¡Si usted desea conocer la respuesta, se le restará la mitad de sus puntos, aunque eso signifique quedar en 0 y PERDER!</p>
+            <div class="modal-btns">
+                <button onclick="confirmarVerRespuesta()">Sí, ver respuesta</button>
+                <button onclick="cerrarModal()">Cancelar</button>
+            </div>
+        </div>
+    `;
+            document.body.appendChild(aviso);
+        }
+
+        // Confirmación final
+        function confirmarVerRespuesta() {
+            const container = document.querySelector(".game-container");
+            const boton = document.getElementById("btnComodin");
+            boton.textContent = "Comodin";
+
+            cerrarModal();
+
+            // Restar mitad de puntos
+            puntaje = Math.floor(puntaje / 2);
+            if (puntaje < 0) puntaje = 0;
+
+            // Mostrar la respuesta
+            document.getElementById("resultado").textContent = `Respuesta: ${acertijoActual.clave[0]}`;
+            document.getElementById("puntaje").textContent = `Puntaje: ${puntaje}`;
+
+            // Flash verde por estética
+            container.classList.remove("flash-error", "flash-correct");
+            void container.offsetWidth;
+            container.classList.add("flash-correct");
+            setTimeout(() => container.classList.remove("flash-correct"), 1000);
+
+            // Si quedó en 0 → PERDER mensaje (aquí solo muestra, aún no cierra)
+            if (puntaje === 0) {
+                document.getElementById("resultado").textContent = "Haz perdido";
+            }
+
+            // ⏳ Esperar 2 segundos y entonces cambiar acertijo y limpiar respuesta
+            setTimeout(() => {
+                document.getElementById("resultado").textContent = ""; // limpiar texto de "Respuesta: ..."
+                document.getElementById("respuesta").value = "";       // limpiar input del usuario
+                nuevoAcertijo();                                      // ✅ ahora sí carga uno aleatorio del mismo nivel
+            }, 2000);
+
+            // Resetear botón y contador de uso
+            boton.textContent = "Comodín";
+            usosComodin = 0;
+        }
+
+        // Cerrar modal (lo dejas igual)
+        function cerrarModal() {
+            const modal = document.getElementById("modalRespuesta");
+            if (modal) modal.remove();
+        }
+
+        function seleccionarNivel() {
+            const nivel = document.querySelector('input[name="nivel"]:checked').value;
+
+            if (nivel === "Fácil") {
+                tiempoPorNivel = 60;
+                puntosPorNivel = 5;
+                penalizacionError = 3;   // ← nuevo: resta por fallo
+            }
+            else if (nivel === "Medio") {
+                tiempoPorNivel = 120;
+                puntosPorNivel = 10;
+                penalizacionError = 6;   // ← nuevo
+            }
+            else if (nivel === "Difícil") {
+                tiempoPorNivel = 180;
+                puntosPorNivel = 15;
+                penalizacionError = 10;  // ← nuevo
+            }
+
+            // reiniciar control de comodines cuando cambies nivel
+            usosComodin = 0;
+
+            acertijosSeleccionados = [...acertijos[nivel]];
+            nuevoAcertijo();
+        }
+
+        document.querySelectorAll('input[name="nivel"]').forEach(radio => {
+            radio.addEventListener('change', seleccionarNivel);
+        });
+
+        seleccionarNivel();
+    </script>
+
+</body>
+
+</html>
